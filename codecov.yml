@@ -1,0 +1,19 @@
+codecov:
+  ## This repo's default branch is `main`; without this Codecov falls back to
+  ## `master`, which does not exist here.
+  branch: main
+
+comment: false
+
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+        informational: true
+    patch:
+      default:
+        target: auto
+        threshold: 1%
+        informational: true
