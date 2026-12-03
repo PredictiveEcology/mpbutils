@@ -21,8 +21,6 @@ an \code{optim} call to estimate this using AUC and ROC. THIS IS NOT ON A LOG
 SCALE. It will be logged internally.}
 
 \item{thresholdPineProportion}{A scalar. The proportion of pine}
-
-\item{years}{A scalar indicating how many years are included in the \code{rasLog}}
 }
 \value{
 A \code{RasterLayer} with ever

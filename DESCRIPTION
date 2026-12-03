@@ -17,7 +17,7 @@ Authors@R:
              comment = c(ORCID = "0000-0001-7146-8135"))
      )
 Depends:
-    R (>= 3.6)
+    R (>= 4.2)
 Imports:
     amc,
     data.table (>= 1.10.4),
@@ -38,7 +38,6 @@ Remotes:
 Encoding: UTF-8
 Language: en-CA
 License: GPL-3
-VignetteBuilder: knitr, rmarkdown
 BugReports: https://github.com/PredictiveEcology/mpbutils/issues
 ByteCompile: yes
 Roxygen: list(markdown = TRUE)

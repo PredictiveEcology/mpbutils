@@ -1,0 +1,21 @@
+# Thin caller — shared logic lives in PredictiveEcology/actions (reusable workflow).
+on:
+  # Run on push to the integration branches (a PR merge IS a push to
+  # `development`) AND per-PR, so coverage is known before merging.
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+name: test-coverage
+
+concurrency:
+  # Group by ref so a PR run and a branch-push run never cancel each other;
+  # cancel a PR's own superseded runs, but never a push/merge run.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test-coverage:
+    uses: PredictiveEcology/actions/.github/workflows/test-coverage.yaml@main
+    secrets: inherit

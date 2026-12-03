@@ -1,3 +1,28 @@
+#' Plotting helpers for MPB fits and predictions
+#'
+#' Plots used to inspect `mpbRedTopSpread` fits and predictions.
+#' `plot_StudyAreaFn()` maps observed and predicted attacks with `tmap`;
+#' the others return `ggplot` objects.
+#'
+#' @param absk `sf` polygon(s) used as the background (e.g., provincial boundaries).
+#' @param cols Unused.
+#' @param studyArea `sf` study area polygon.
+#' @param mam Raster of observed (cumulative) mass attacks.
+#' @param pred Raster of predicted attacks, on a log scale.
+#' @param propPineMap Raster of proportion pine cover.
+#' @param thresholdAttackTreesMinDetectable Minimum detectable number of attacked
+#'   trees (not on a log scale).
+#' @param thresholdPineProportion If not `NULL`, mask pixels with this proportion
+#'   of pine or less.
+#' @param centroids `data.table` of attack centroids,
+#'   in long format with columns `layerName`, `value`, `xy` and `type`.
+#' @param title Plot title.
+#' @param fit_mpbSpreadOptimizer `data.table` of `DEoptim` population members in
+#'   long format, with columns `Parameter` and `value`.
+#' @param dt `data.table` of observed and predicted mean attack densities.
+#'
+#' @return A `ggplot` object, or for `plot_StudyAreaFn()` a `tmap` object.
+#' @rdname mpbPlots
 #' @export
 plot_StudyAreaFn <- function(absk, cols, studyArea, mam, pred, propPineMap,
                              thresholdAttackTreesMinDetectable, thresholdPineProportion = NULL) {
@@ -41,6 +66,7 @@ plot_StudyAreaFn <- function(absk, cols, studyArea, mam, pred, propPineMap,
 }
 
 
+#' @rdname mpbPlots
 #' @export
 plot_CentroidShift <- function(centroids, title) {
   ggplot(centroids[], aes(x = layerName, y = value, group = xy, color = type)) +
@@ -50,6 +76,7 @@ plot_CentroidShift <- function(centroids, title) {
     ggtitle(title)
 }
 
+#' @rdname mpbPlots
 #' @export
 plot_HistsOfDEoptimPars <- function(fit_mpbSpreadOptimizer, title) {
   (paramHists <- fit_mpbSpreadOptimizer |>
@@ -61,6 +88,7 @@ plot_HistsOfDEoptimPars <- function(fit_mpbSpreadOptimizer, title) {
 }
 
 
+#' @rdname mpbPlots
 #' @export
 plot_ObsVPredAbund1 <- function(dt) {
   ggplot(dt, aes(x = `Observed Mean`, y = `Predicted Mean`)) +
@@ -70,6 +98,7 @@ plot_ObsVPredAbund1 <- function(dt) {
     ylab("Predicted mean attack density, per year")
 }
 
+#' @rdname mpbPlots
 #' @export
 plot_ObsVPredAbund2 <- function(dt) {
   dtL <- melt(dt, id.vars = "Year")
