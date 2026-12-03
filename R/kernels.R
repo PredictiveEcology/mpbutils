@@ -13,6 +13,7 @@
 #'             mean dispersal distance
 #'
 #' @param p    The second parameter of the 2Dt kernel. This changes the shape.
+#' @param m    For `kernel_twoDT_mean()`, the shape parameter.
 #' @export
 #' @return
 #' A vector of probabilities

@@ -23,7 +23,6 @@ cumulativeMap <- function(stk, log = TRUE) {
 #'   an \code{optim} call to estimate this using AUC and ROC. THIS IS NOT ON A LOG
 #'   SCALE. It will be logged internally.
 #' @param thresholdPineProportion A scalar. The proportion of pine
-#' @param years A scalar indicating how many years are included in the \code{rasLog}
 #' @return
 #' A \code{RasterLayer} with ever
 cleanUpPredictionRas <- function(rasLog, propPineRas,
@@ -46,6 +45,16 @@ cleanUpPredictionRas <- function(rasLog, propPineRas,
 }
 
 
+#' Centroid of mass attacks over time
+#'
+#' For each layer (year) in `stk`, finds the x and y coordinates that approximately split the
+#' attacked trees in half.
+#'
+#' @param stk Raster stack of attacked trees, one layer per year, layer names
+#'   starting with `X`.
+#' @param propPineRas Raster of proportion pine cover, matching `stk`.
+#'
+#' @return `data.table` with one row per layer: `variable`, `yAtMax`, `xAtMax`.
 #' @import data.table
 #' @export
 centroidChange <- function(stk, propPineRas) {

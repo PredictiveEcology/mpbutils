@@ -16,6 +16,8 @@ kernel_twoDT_mean(mu, m)
 mean dispersal distance}
 
 \item{p}{The second parameter of the 2Dt kernel. This changes the shape.}
+
+\item{m}{For \code{kernel_twoDT_mean()}, the shape parameter.}
 }
 \value{
 A vector of probabilities
