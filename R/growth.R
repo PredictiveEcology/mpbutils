@@ -9,11 +9,13 @@ utils::globalVariables(c("Year"))
 #' @param dataset dataset name used for fitting:
 #'                one of `"Berryman1979_fit"`, `"Berryman1979_forced"`, `"Boone2011"`.
 #' @param growthData MPB red top growth data with which to fit.
+#' @param year For `dataset = "Boone2011"`, the `Year` in `growthData` used as
+#'   the baseline for unweakened hosts. Default `2004`.
 #'
 #' @export
 #' @importFrom amc hill logit
 #' @importFrom stats lm predict poly
-growthFunction <- function(x, s, dataset, growthData) {
+growthFunction <- function(x, s, dataset, growthData, year = 2004) {
   switch(dataset,
          "Berryman1979_fit" = {
            # function(x, s, dataset) {
@@ -42,8 +44,8 @@ growthFunction <- function(x, s, dataset, growthData) {
              s * exp(1 - d * r)
            }
 
-           # use 2004 data as baseline for unweakened hosts (i.e., a good year for trees)
-           m <- lm(amc::logit(PropKilled) ~ log(Attacked), data = subset(growthData, Year == "2004"))
+           # use `year` (default 2004) as baseline for unweakened hosts (i.e., a good year for trees)
+           m <- lm(amc::logit(PropKilled) ~ log(Attacked), data = growthData[growthData$Year == year, ])
            a <- 0.85            ## a: slope parameter, how quickly the curve drops off
            d <- 3               ## d: slope parameter [1,Inf)
            r <- 0.2             ## r: relative stocking value (0,1) ## TODO: link this to stand depletion
@@ -67,14 +69,26 @@ growthFunction <- function(x, s, dataset, growthData) {
 #' @param cs climate suitability factor
 #' @param dataset dataset name used for fitting:
 #'                one of `"Berryman1979_fit"`, `"Berryman1979_forced"`, `"Boone2011"`.
-#' @param massAttacksMap `RasterLayer` of red attack densities
+#' @param massAttacksMap `SpatRaster` of red attack densities, or a number
+#'   giving the hectares per pixel.
 #' @param growthData MPB red top growth data with which to fit.
+#' @param booneYr For `dataset = "Boone2011"`, the baseline year(s) passed to
+#'   `growthFunction()`. With several years, growth is the mean of the curves.
+#'   Default `2004`.
 #'
 #' @export
 #' @importFrom terra res
-xt <- function(xtminus1, cs, dataset, massAttacksMap, growthData) {
-  map.NumHaPerPixel <- prod(res(massAttacksMap)) / 1e4
-  per.ha <- 10^growthFunction(log10(xtminus1), cs, dataset,
-                              growthData) * xtminus1
+xt <- function(xtminus1, cs, dataset, massAttacksMap, growthData, booneYr = 2004) {
+  if (inherits(massAttacksMap, "SpatRaster")) {
+    map.NumHaPerPixel <- prod(res(massAttacksMap)) / 1e4
+  } else {
+    map.NumHaPerPixel <- massAttacksMap
+  }
+  ## growth curves are per ha; xtminus1 is per pixel
+  xtminus1.ha <- xtminus1 / map.NumHaPerPixel
+  per.ha <- lapply(booneYr, function(yr) {
+    10^growthFunction(log10(xtminus1.ha), cs, dataset, growthData, year = yr) * xtminus1.ha
+  })
+  per.ha <- Reduce(`+`, per.ha) / length(booneYr)
   return(map.NumHaPerPixel * per.ha)
 }

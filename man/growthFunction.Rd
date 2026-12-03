@@ -4,7 +4,7 @@
 \alias{growthFunction}
 \title{MPB red top growth function}
 \usage{
-growthFunction(x, s, dataset, growthData)
+growthFunction(x, s, dataset, growthData, year = 2004)
 }
 \arguments{
 \item{x}{beetle density}
@@ -15,6 +15,9 @@ growthFunction(x, s, dataset, growthData)
 one of \code{"Berryman1979_fit"}, \code{"Berryman1979_forced"}, \code{"Boone2011"}.}
 
 \item{growthData}{MPB red top growth data with which to fit.}
+
+\item{year}{For \code{dataset = "Boone2011"}, the \code{Year} in \code{growthData} used as
+the baseline for unweakened hosts. Default \code{2004}.}
 }
 \description{
 From Cooke and Carroll (2017).

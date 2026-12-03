@@ -4,7 +4,7 @@
 \alias{xt}
 \title{MPB recruitment function}
 \usage{
-xt(xtminus1, cs, dataset, massAttacksMap, growthData)
+xt(xtminus1, cs, dataset, massAttacksMap, growthData, booneYr = 2004)
 }
 \arguments{
 \item{xtminus1}{previous year's attack density}
@@ -14,9 +14,14 @@ xt(xtminus1, cs, dataset, massAttacksMap, growthData)
 \item{dataset}{dataset name used for fitting:
 one of \code{"Berryman1979_fit"}, \code{"Berryman1979_forced"}, \code{"Boone2011"}.}
 
-\item{massAttacksMap}{\code{RasterLayer} of red attack densities}
+\item{massAttacksMap}{\code{SpatRaster} of red attack densities, or a number
+giving the hectares per pixel.}
 
 \item{growthData}{MPB red top growth data with which to fit.}
+
+\item{booneYr}{For \code{dataset = "Boone2011"}, the baseline year(s) passed to
+\code{growthFunction()}. With several years, growth is the mean of the curves.
+Default \code{2004}.}
 }
 \description{
 From Cooke & Carroll (2017).
