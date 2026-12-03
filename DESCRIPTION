@@ -3,7 +3,7 @@ Type: Package
 Title: Utilities for Mountain Pine Beetle Simulation Modelling
 Description: Utilities for mountain pine beetle (MPB) simulation modelling.
 Date: 2024-07-16
-Version: 0.1.3.9002
+Version: 0.1.3.9003
 Authors@R: 
     c(person(given = "Eliot J B",
              family = "McIntire",
@@ -30,7 +30,8 @@ Imports:
     terra,
     utils
 Suggests:
-    roxygen2
+    roxygen2,
+    testthat (>= 3.0.0)
 Remotes:
     achubaty/amc@development,
     PredictiveEcology/reproducible@development
