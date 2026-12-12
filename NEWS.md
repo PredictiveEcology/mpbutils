@@ -1,5 +1,11 @@
 Known issues: <https://github.com/PredictiveEcology/SpaDES.core/issues>
 
+version 0.1.3.9004
+==================
+
+## bug fixes
+* `xt()` used `log10` for the `"Boone2011"` curve, which is on natural-log axes. Growth now rises to a peak (about 1.7 at 20 trees/ha with `cs = 0`) and falls back below 1 above about 73 trees/ha; before, it kept rising to 1000 trees/ha and was far too low at low densities.
+
 version 0.1.3.9003
 ==================
 
