@@ -97,3 +97,18 @@ test_that("kernelSpreadCpp() equals distanceFromEachPoint() with the R kernel: W
     expect_gt(sum(out$cpp), 0)
   }
 })
+
+test_that("kernelSpreadCpp() skips pairs where the density is exactly 0, and still equals the R kernel", {
+  skip_if_not_installed("SpaDES.tools")
+  ## short kernels whose density underflows to 0 within the 15 km grid (250 x 760^(1/2.5) = 3.5 km;
+  ## 400 x 760^(1/3) = 3.7 km), with and without per-cell share and wind
+  g <- setupGrid(3)
+  for (args in list(list(maxDistance = 15000, adv = 0.6, long = c(0.5, 3000), short = c(2.5, 250), mixShort = 0.6),
+                    list(maxDistance = 15000, adv = 0, long = c(3, 400)),
+                    list(maxDistance = 15000, adv = 0.8, long = c(3, 400), perCellShare = FALSE),
+                    list(maxDistance = NA_real_, adv = 0.3, long = c(1.2, 2000), short = c(3, 200), mixShort = 0.9))) {
+    out <- do.call(cppVsRef, c(list(g = g), args))
+    expect_identical(out$cpp, out$ref)
+    expect_gt(sum(out$cpp), 0)
+  }
+})

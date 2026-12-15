@@ -9,12 +9,21 @@ namespace {
 // perCellShare its 2-D density f(d) / (2 pi d) times the cell's area, or within the cell's own radius R the
 // chance of landing there (pweibull(R)). Exactly mpbRedTopSpread's kernelShare()/kernelFn().
 inline double weibullShare(double d, double shape, double scale, bool perCellShare, double cellArea,
-                           double R, double cdfR) {
+                           double R, double cdfR, double dZero) {
   if (perCellShare && d < R) return cdfR;
+  if (d > dZero) return 0; // dweibull() is exactly 0 here: see zeroDistance()
   double prob = R::dweibull(d, shape, scale, 0);
   if (!std::isfinite(prob)) prob = 0;
   if (perCellShare) prob = prob / (2 * M_PI * d) * cellArea;
   return prob;
+}
+
+// The distance beyond which R's dweibull() is exactly 0 in double precision: it multiplies by exp(-(d/scale)^shape),
+// which is 0 once (d/scale)^shape exceeds about 745.13. 760 leaves a margin for rounding, so skipping these pairs
+// changes nothing. Inf when it would be beyond any distance.
+inline double zeroDistance(double shape, double scale) {
+  const double z = scale * std::pow(760.0, 1.0 / shape);
+  return std::isfinite(z) ? z : R_PosInf;
 }
 
 } // namespace
@@ -52,6 +61,7 @@ NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericV
   const double R = std::sqrt(cellArea / M_PI);
   const double cdfR = perCellShare ? R::pweibull(R, shape, scale, 1, 0) : 0;
   const double cdfRShort = (perCellShare && mix) ? R::pweibull(R, shapeShort, scaleShort, 1, 0) : 0;
+  const double dZero = zeroDistance(shape, scale), dZeroShort = mix ? zeroDistance(shapeShort, scaleShort) : 0;
   NumericVector cum(nTo); // zeros
   double *cv = REAL(cum);
   const double *tx = REAL(toX), *ty = REAL(toY), *txc = REAL(toXc), *tyc = REAL(toYc);
@@ -81,10 +91,10 @@ NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericV
       }
       double prob;
       if (mix) {
-        prob = mixShort * weibullShare(d0, shapeShort, scaleShort, perCellShare, cellArea, R, cdfRShort) +
-          (1 - mixShort) * weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR);
+        prob = mixShort * weibullShare(d0, shapeShort, scaleShort, perCellShare, cellArea, R, cdfRShort, dZeroShort) +
+          (1 - mixShort) * weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero);
       } else {
-        prob = weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR);
+        prob = weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero);
       }
       if (stayHome > 0) prob = (1 - stayHome) * prob + stayHome * (toCell[j] == fc);
       cv[j] = cv[j] + prob * w;
