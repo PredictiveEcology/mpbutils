@@ -4,13 +4,16 @@ utils::globalVariables(c("Year"))
 #'
 #' From Cooke and Carroll (2017).
 #'
-#' @param x beetle density
+#' @param x log beetle density (trees/ha/yr): natural log for `"Boone2011"`
+#'   (Cooke 2013, Box 1), `log10` for the Berryman (1979) datasets.
 #' @param s climate suitability factor
 #' @param dataset dataset name used for fitting:
 #'                one of `"Berryman1979_fit"`, `"Berryman1979_forced"`, `"Boone2011"`.
 #' @param growthData MPB red top growth data with which to fit.
 #' @param year For `dataset = "Boone2011"`, the `Year` in `growthData` used as
 #'   the baseline for unweakened hosts. Default `2004`.
+#'
+#' @return Log recruitment, `log(x[t] / x[t-1])`, in the same base as `x`.
 #'
 #' @export
 #' @importFrom amc hill logit
@@ -86,8 +89,10 @@ xt <- function(xtminus1, cs, dataset, massAttacksMap, growthData, booneYr = 2004
   }
   ## growth curves are per ha; xtminus1 is per pixel
   xtminus1.ha <- xtminus1 / map.NumHaPerPixel
+  ## the curves are on log axes: natural log for Boone2011, log10 for Berryman (1979)
+  base <- if (identical(dataset, "Boone2011")) exp(1) else 10
   per.ha <- lapply(booneYr, function(yr) {
-    10^growthFunction(log10(xtminus1.ha), cs, dataset, growthData, year = yr) * xtminus1.ha
+    base^growthFunction(log(xtminus1.ha, base = base), cs, dataset, growthData, year = yr) * xtminus1.ha
   })
   per.ha <- Reduce(`+`, per.ha) / length(booneYr)
   return(map.NumHaPerPixel * per.ha)

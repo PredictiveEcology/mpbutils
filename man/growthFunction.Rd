@@ -7,7 +7,8 @@
 growthFunction(x, s, dataset, growthData, year = 2004)
 }
 \arguments{
-\item{x}{beetle density}
+\item{x}{log beetle density (trees/ha/yr): natural log for \code{"Boone2011"}
+(Cooke 2013, Box 1), \code{log10} for the Berryman (1979) datasets.}
 
 \item{s}{climate suitability factor}
 
@@ -18,6 +19,9 @@ one of \code{"Berryman1979_fit"}, \code{"Berryman1979_forced"}, \code{"Boone2011
 
 \item{year}{For \code{dataset = "Boone2011"}, the \code{Year} in \code{growthData} used as
 the baseline for unweakened hosts. Default \code{2004}.}
+}
+\value{
+Log recruitment, \code{log(x[t] / x[t-1])}, in the same base as \code{x}.
 }
 \description{
 From Cooke and Carroll (2017).
