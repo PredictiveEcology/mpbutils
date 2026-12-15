@@ -1,5 +1,7 @@
-## kernelSpreadCpp() must give exactly what mpbRedTopSpread computed with SpaDES.tools::distanceFromEachPoint()
+## kernelSpreadCpp() must give what mpbRedTopSpread computed with SpaDES.tools::distanceFromEachPoint()
 ## and its distanceFunction() (2026-12-14: that R path was 83% of a 343 s ecoregions objective evaluation).
+## On Linux (where MPB runs) the results are bit-identical (identical(), also on the real MPB objective); the
+## tolerance allows last-bit rounding differences of other compilers (Windows with R 4.5: equal, not identical).
 ## refDistFn is that distanceFunction(), Weibull kernels only (kernelFn/kernelShare/kernelCdf inlined).
 refDistFn <- function(dist, landscape, fromCell, toCells, propPineRas, p_advectionMag, windDir, windSpeed,
                       shape, scale, perCellShare, cellArea, p_stayHome = 0,
@@ -82,7 +84,7 @@ test_that("kernelSpreadCpp() equals distanceFromEachPoint() with the R kernel: s
                     list(maxDistance = 5000, adv = 1.3), list(maxDistance = 8000, adv = 0.4, stayHome = 0.2),
                     list(maxDistance = 8000, adv = 0.4, perCellShare = FALSE))) {
     out <- do.call(cppVsRef, c(list(g = g, long = c(0.9, 1200)), args))
-    expect_identical(out$cpp, out$ref)
+    expect_equal(out$cpp, out$ref, tolerance = 1e-12)
     expect_gt(sum(out$cpp), 0)
   }
 })
@@ -93,7 +95,7 @@ test_that("kernelSpreadCpp() equals distanceFromEachPoint() with the R kernel: W
   for (args in list(list(maxDistance = 10000, adv = 0.6), list(maxDistance = NA_real_, adv = 0),
                     list(maxDistance = 10000, adv = 0.6, perCellShare = FALSE))) {
     out <- do.call(cppVsRef, c(list(g = g, long = c(0.35, 4000), short = c(1.4, 300), mixShort = 0.7), args))
-    expect_identical(out$cpp, out$ref)
+    expect_equal(out$cpp, out$ref, tolerance = 1e-12)
     expect_gt(sum(out$cpp), 0)
   }
 })
@@ -108,7 +110,7 @@ test_that("kernelSpreadCpp() skips pairs where the density is exactly 0, and sti
                     list(maxDistance = 15000, adv = 0.8, long = c(3, 400), perCellShare = FALSE),
                     list(maxDistance = NA_real_, adv = 0.3, long = c(1.2, 2000), short = c(3, 200), mixShort = 0.9))) {
     out <- do.call(cppVsRef, c(list(g = g), args))
-    expect_identical(out$cpp, out$ref)
+    expect_equal(out$cpp, out$ref, tolerance = 1e-12)
     expect_gt(sum(out$cpp), 0)
   }
 })
