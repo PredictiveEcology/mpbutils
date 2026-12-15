@@ -1,5 +1,11 @@
 Known issues: <https://github.com/PredictiveEcology/SpaDES.core/issues>
 
+version 0.1.3.9005
+==================
+
+## new features
+* `kernelSpreadCpp()`: mpbRedTopSpread's dispersal (a Weibull, or a short and a long Weibull, with wind advection) summed over target cells in C++. It gives exactly the values of `SpaDES.tools::distanceFromEachPoint()` with the module's R kernel, which took 83% of a 343 s objective evaluation on the ecoregions study area.
+
 version 0.1.3.9004
 ==================
 

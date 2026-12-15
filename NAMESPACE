@@ -5,6 +5,7 @@ export(binaryStacks)
 export(centroidChange)
 export(cumulativeMap)
 export(growthFunction)
+export(kernelSpreadCpp)
 export(kernel_twoDT)
 export(maskWPine)
 export(mpbStudyArea)
@@ -15,13 +16,21 @@ export(plot_ObsVPredAbund2)
 export(plot_StudyAreaFn)
 export(xt)
 import(data.table)
-importFrom(amc,hill)
-importFrom(amc,logit)
+importFrom(Rcpp,sourceCpp)
+importFrom(amc,
+  hill,
+  logit
+)
 importFrom(reproducible,prepInputs)
-importFrom(sf,st_read)
-importFrom(sf,st_transform)
-importFrom(sf,st_union)
-importFrom(stats,lm)
-importFrom(stats,poly)
-importFrom(stats,predict)
+importFrom(sf,
+  st_read,
+  st_transform,
+  st_union
+)
+importFrom(stats,
+  lm,
+  poly,
+  predict
+)
 importFrom(terra,res)
+useDynLib(mpbutils, .registration = TRUE)
