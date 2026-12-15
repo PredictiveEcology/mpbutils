@@ -1,2 +1,0 @@
-## no fused multiply-add: kernelSpreadCpp() must round exactly as R does (identical() to the R kernel)
-PKG_CXXFLAGS = -ffp-contract=off

@@ -3,6 +3,15 @@
 #include <cmath>
 using namespace Rcpp;
 
+// No fused multiply-add: kernelSpreadCpp() must round exactly as R's kernel does (identical()). A compiler that
+// fuses a*b + c rounds once where R rounds twice (CI on Ubuntu 26.04 and macOS: differences of 1e-14). Set
+// here, not in Makevars, where R CMD check calls -ffp-contract non-portable.
+#if defined(__clang__)
+#pragma clang fp contract(off)
+#elif defined(__GNUC__)
+#pragma GCC optimize("fp-contract=off")
+#endif
+
 namespace {
 
 // The share of a source's dispersers that lands in a cell at distance d: the Weibull density, then with
