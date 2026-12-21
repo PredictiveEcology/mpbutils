@@ -114,3 +114,34 @@ test_that("kernelSpreadCpp() skips pairs where the density is exactly 0, and sti
     expect_gt(sum(out$cpp), 0)
   }
 })
+
+## normalize = TRUE: one source's shares, summed over every cell within maxDistance, are 1
+oneSourceSum <- function(normalize, long, short = NULL, mixShort = NULL, adv = c(0, 0), stayHome = 0,
+                         maxDistance = 5000, res = 500, n = 41) {
+  cc <- (seq_len(n) - (n + 1) / 2) * res # cell centres; the source is the middle cell
+  to <- as.matrix(expand.grid(x = cc, y = cc))
+  mid <- which(to[, "x"] == 0 & to[, "y"] == 0)
+  sum(kernelSpreadCpp(
+    fromX = 0, fromY = 0, toX = to[, "x"], toY = to[, "y"], fromXc = 0, fromYc = 0, toXc = to[, "x"], toYc = to[, "y"],
+    fromCell = mid, toCell = seq_len(nrow(to)), fromWeight = 1, advX = adv[1], advY = adv[2],
+    advect = any(adv != 0), maxDistance = maxDistance, shape = long[1], scale = long[2],
+    mixShort = if (is.null(mixShort)) NA_real_ else mixShort,
+    shapeShort = if (is.null(short)) NA_real_ else short[1], scaleShort = if (is.null(short)) NA_real_ else short[2],
+    perCellShare = TRUE, cellArea = res^2, stayHome = stayHome, normalize = normalize))
+}
+
+test_that("normalize = TRUE: a source's shares sum to 1 over its reach", {
+  ## a long kernel (mean ~ 9 km) cut at 5 km, and wind: without normalize, far from 1
+  expect_lt(oneSourceSum(FALSE, long = c(1.2, 9000)), 0.6)
+  expect_gt(oneSourceSum(FALSE, long = c(0.9, 400), adv = c(0.8, 0.3)), 1.2)
+  expect_equal(oneSourceSum(TRUE, long = c(1.2, 9000)), 1, tolerance = 1e-12)
+  expect_equal(oneSourceSum(TRUE, long = c(0.9, 400), adv = c(0.8, 0.3)), 1, tolerance = 1e-12)
+  expect_equal(oneSourceSum(TRUE, long = c(1.2, 9000), short = c(2, 300), mixShort = 0.4, adv = c(-0.5, 1.5)),
+               1, tolerance = 1e-12)
+  expect_equal(oneSourceSum(TRUE, long = c(0.9, 400), adv = c(0.8, 0.3), stayHome = 0.3), 1, tolerance = 1e-12)
+})
+
+## (the tests above, without normalize, still give exactly the R kernel's values)
+test_that("normalize = TRUE needs a finite maxDistance", {
+  expect_error(oneSourceSum(TRUE, long = c(1.2, 900), maxDistance = NA_real_), "finite maxDistance")
+})

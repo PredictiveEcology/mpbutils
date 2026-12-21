@@ -1,5 +1,11 @@
 Known issues: <https://github.com/PredictiveEcology/SpaDES.core/issues>
 
+version 0.1.3.9006
+==================
+
+## new features
+* `kernelSpreadCpp(normalize = TRUE)`: each source's shares sum to 1 over the kernel's reach (`maxDistance`). Without it, a cell's share is the kernel's density at its centre times its area, and the wind moves each target by an amount that grows with distance, so a source could send out 0.2 to 3 times its dispersers. The default, `FALSE`, gives the same values as before.
+
 version 0.1.3.9005
 ==================
 

@@ -20,9 +20,16 @@
 #' @param shapeShort,scaleShort The mixture's short part.
 #' @param perCellShare,cellArea,stayHome As `distanceFunction()`.
 #' @param advect Whether wind moves the dispersers (`p_advectionMag > 0`).
+#' @param normalize If `TRUE`, each part of the kernel (the single Weibull, or the mixture's short and long
+#'   parts) is divided by its shares summed over every cell within `maxDistance` of the source (on an unbounded
+#'   grid of square cells of area `cellArea`, not only the target cells), so a source's shares sum to 1 over
+#'   that reach. Without it they do not: each cell gets the kernel's density at its centre times its area, and
+#'   the wind moves each target by an amount that grows with its distance, so a source's shares can sum to
+#'   far more or far less than 1. Dispersers landing on cells that are not targets (no host, outside the study
+#'   area) are still lost. Needs a finite `maxDistance`.
 #' @return The summed dispersers per target, in `to` order.
 #' @export
-kernelSpreadCpp <- function(fromX, fromY, toX, toY, fromXc, fromYc, toXc, toYc, fromCell, toCell, fromWeight, advX, advY, advect, maxDistance, shape, scale, mixShort, shapeShort, scaleShort, perCellShare, cellArea, stayHome) {
-    .Call(`_mpbutils_kernelSpreadCpp`, fromX, fromY, toX, toY, fromXc, fromYc, toXc, toYc, fromCell, toCell, fromWeight, advX, advY, advect, maxDistance, shape, scale, mixShort, shapeShort, scaleShort, perCellShare, cellArea, stayHome)
+kernelSpreadCpp <- function(fromX, fromY, toX, toY, fromXc, fromYc, toXc, toYc, fromCell, toCell, fromWeight, advX, advY, advect, maxDistance, shape, scale, mixShort, shapeShort, scaleShort, perCellShare, cellArea, stayHome, normalize = FALSE) {
+    .Call(`_mpbutils_kernelSpreadCpp`, fromX, fromY, toX, toY, fromXc, fromYc, toXc, toYc, fromCell, toCell, fromWeight, advX, advY, advect, maxDistance, shape, scale, mixShort, shapeShort, scaleShort, perCellShare, cellArea, stayHome, normalize)
 }
 
