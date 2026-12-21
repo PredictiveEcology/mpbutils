@@ -79,13 +79,13 @@ inline double latticeSum(double ax, double ay, bool advect, double maxDistance, 
 //' @param shapeShort,scaleShort The mixture's short part.
 //' @param perCellShare,cellArea,stayHome As `distanceFunction()`.
 //' @param advect Whether wind moves the dispersers (`p_advectionMag > 0`).
-//' @param normalize If `TRUE`, each part of the kernel (the single Weibull, or the mixture's short and long
+//' @param normalize If `TRUE` (the default), each part of the kernel (the single Weibull, or the mixture's short and long
 //'   parts) is divided by its shares summed over every cell within `maxDistance` of the source (on an unbounded
 //'   grid of square cells of area `cellArea`, not only the target cells), so a source's shares sum to 1 over
 //'   that reach. Without it they do not: each cell gets the kernel's density at its centre times its area, and
 //'   the wind moves each target by an amount that grows with its distance, so a source's shares can sum to
 //'   far more or far less than 1. Dispersers landing on cells that are not targets (no host, outside the study
-//'   area) are still lost. Needs a finite `maxDistance`.
+//'   area) are still lost. Needs a finite `maxDistance`. `FALSE` gives the earlier, uncorrected values.
 //' @return The summed dispersers per target, in `to` order.
 //' @export
 // [[Rcpp::export]]
@@ -94,7 +94,7 @@ NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericV
                               IntegerVector fromCell, IntegerVector toCell, NumericVector fromWeight,
                               NumericVector advX, NumericVector advY, bool advect, double maxDistance,
                               double shape, double scale, double mixShort, double shapeShort, double scaleShort,
-                              bool perCellShare, double cellArea, double stayHome, bool normalize = false) {
+                              bool perCellShare, double cellArea, double stayHome, bool normalize = true) {
   const R_xlen_t nFrom = fromX.size(), nTo = toX.size();
   const bool hasMax = !ISNAN(maxDistance), mix = !ISNAN(mixShort);
   const double R = std::sqrt(cellArea / M_PI);
