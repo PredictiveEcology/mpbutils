@@ -11,8 +11,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // kernelSpreadCpp
-NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericVector toX, NumericVector toY, NumericVector fromXc, NumericVector fromYc, NumericVector toXc, NumericVector toYc, IntegerVector fromCell, IntegerVector toCell, NumericVector fromWeight, NumericVector advX, NumericVector advY, bool advect, double maxDistance, double shape, double scale, double mixShort, double shapeShort, double scaleShort, bool perCellShare, double cellArea, double stayHome);
-RcppExport SEXP _mpbutils_kernelSpreadCpp(SEXP fromXSEXP, SEXP fromYSEXP, SEXP toXSEXP, SEXP toYSEXP, SEXP fromXcSEXP, SEXP fromYcSEXP, SEXP toXcSEXP, SEXP toYcSEXP, SEXP fromCellSEXP, SEXP toCellSEXP, SEXP fromWeightSEXP, SEXP advXSEXP, SEXP advYSEXP, SEXP advectSEXP, SEXP maxDistanceSEXP, SEXP shapeSEXP, SEXP scaleSEXP, SEXP mixShortSEXP, SEXP shapeShortSEXP, SEXP scaleShortSEXP, SEXP perCellShareSEXP, SEXP cellAreaSEXP, SEXP stayHomeSEXP) {
+NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericVector toX, NumericVector toY, NumericVector fromXc, NumericVector fromYc, NumericVector toXc, NumericVector toYc, IntegerVector fromCell, IntegerVector toCell, NumericVector fromWeight, NumericVector advX, NumericVector advY, bool advect, double maxDistance, double shape, double scale, double mixShort, double shapeShort, double scaleShort, bool perCellShare, double cellArea, double stayHome, bool normalize);
+RcppExport SEXP _mpbutils_kernelSpreadCpp(SEXP fromXSEXP, SEXP fromYSEXP, SEXP toXSEXP, SEXP toYSEXP, SEXP fromXcSEXP, SEXP fromYcSEXP, SEXP toXcSEXP, SEXP toYcSEXP, SEXP fromCellSEXP, SEXP toCellSEXP, SEXP fromWeightSEXP, SEXP advXSEXP, SEXP advYSEXP, SEXP advectSEXP, SEXP maxDistanceSEXP, SEXP shapeSEXP, SEXP scaleSEXP, SEXP mixShortSEXP, SEXP shapeShortSEXP, SEXP scaleShortSEXP, SEXP perCellShareSEXP, SEXP cellAreaSEXP, SEXP stayHomeSEXP, SEXP normalizeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -39,13 +39,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type perCellShare(perCellShareSEXP);
     Rcpp::traits::input_parameter< double >::type cellArea(cellAreaSEXP);
     Rcpp::traits::input_parameter< double >::type stayHome(stayHomeSEXP);
-    rcpp_result_gen = Rcpp::wrap(kernelSpreadCpp(fromX, fromY, toX, toY, fromXc, fromYc, toXc, toYc, fromCell, toCell, fromWeight, advX, advY, advect, maxDistance, shape, scale, mixShort, shapeShort, scaleShort, perCellShare, cellArea, stayHome));
+    Rcpp::traits::input_parameter< bool >::type normalize(normalizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(kernelSpreadCpp(fromX, fromY, toX, toY, fromXc, fromYc, toXc, toYc, fromCell, toCell, fromWeight, advX, advY, advect, maxDistance, shape, scale, mixShort, shapeShort, scaleShort, perCellShare, cellArea, stayHome, normalize));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_mpbutils_kernelSpreadCpp", (DL_FUNC) &_mpbutils_kernelSpreadCpp, 23},
+    {"_mpbutils_kernelSpreadCpp", (DL_FUNC) &_mpbutils_kernelSpreadCpp, 24},
     {NULL, NULL, 0}
 };
 

@@ -27,7 +27,8 @@ kernelSpreadCpp(
   scaleShort,
   perCellShare,
   cellArea,
-  stayHome
+  stayHome,
+  normalize = FALSE
 )
 }
 \arguments{
@@ -53,6 +54,14 @@ cell centres \code{distanceFromEachPoint()} is given).}
 \item{shapeShort, scaleShort}{The mixture's short part.}
 
 \item{perCellShare, cellArea, stayHome}{As \code{distanceFunction()}.}
+
+\item{normalize}{If \code{TRUE}, each part of the kernel (the single Weibull, or the mixture's short and long
+parts) is divided by its shares summed over every cell within \code{maxDistance} of the source (on an unbounded
+grid of square cells of area \code{cellArea}, not only the target cells), so a source's shares sum to 1 over
+that reach. Without it they do not: each cell gets the kernel's density at its centre times its area, and
+the wind moves each target by an amount that grows with its distance, so a source's shares can sum to
+far more or far less than 1. Dispersers landing on cells that are not targets (no host, outside the study
+area) are still lost. Needs a finite \code{maxDistance}.}
 }
 \value{
 The summed dispersers per target, in \code{to} order.

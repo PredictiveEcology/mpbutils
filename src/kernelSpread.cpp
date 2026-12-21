@@ -35,6 +35,29 @@ inline double zeroDistance(double shape, double scale) {
   return std::isfinite(z) ? z : R_PosInf;
 }
 
+// A source's raw shares summed over every cell within maxDistance of it: the cells of an unbounded grid of
+// cell side res, centred on the source, whatever the target cells are. ax, ay: the source's advection (0, 0 for
+// no wind). The same pair rule (|dx|, |dy|, distance <= maxDistance) and share as kernelSpreadCpp().
+inline double latticeSum(double ax, double ay, bool advect, double maxDistance, double res, double shape,
+                         double scale, bool perCellShare, double cellArea, double R, double cdfR, double dZero) {
+  const long n = static_cast<long>(std::floor(maxDistance / res));
+  double total = 0;
+  for (long k = -n; k <= n; ++k) {
+    for (long l = -n; l <= n; ++l) {
+      const double dx = k * res, dy = l * res;
+      const double d0 = std::sqrt(dx * dx + dy * dy);
+      if (!(d0 <= maxDistance)) continue;
+      double d = d0;
+      if (advect) {
+        const double nx = dx - ax * d0, ny = dy - ay * d0;
+        d = std::sqrt(nx * nx + ny * ny);
+      }
+      total += weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero);
+    }
+  }
+  return total;
+}
+
 } // namespace
 
 //' Dispersers from each source cell summed over the target cells (C++)
@@ -56,6 +79,13 @@ inline double zeroDistance(double shape, double scale) {
 //' @param shapeShort,scaleShort The mixture's short part.
 //' @param perCellShare,cellArea,stayHome As `distanceFunction()`.
 //' @param advect Whether wind moves the dispersers (`p_advectionMag > 0`).
+//' @param normalize If `TRUE`, each part of the kernel (the single Weibull, or the mixture's short and long
+//'   parts) is divided by its shares summed over every cell within `maxDistance` of the source (on an unbounded
+//'   grid of square cells of area `cellArea`, not only the target cells), so a source's shares sum to 1 over
+//'   that reach. Without it they do not: each cell gets the kernel's density at its centre times its area, and
+//'   the wind moves each target by an amount that grows with its distance, so a source's shares can sum to
+//'   far more or far less than 1. Dispersers landing on cells that are not targets (no host, outside the study
+//'   area) are still lost. Needs a finite `maxDistance`.
 //' @return The summed dispersers per target, in `to` order.
 //' @export
 // [[Rcpp::export]]
@@ -64,13 +94,20 @@ NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericV
                               IntegerVector fromCell, IntegerVector toCell, NumericVector fromWeight,
                               NumericVector advX, NumericVector advY, bool advect, double maxDistance,
                               double shape, double scale, double mixShort, double shapeShort, double scaleShort,
-                              bool perCellShare, double cellArea, double stayHome) {
+                              bool perCellShare, double cellArea, double stayHome, bool normalize = false) {
   const R_xlen_t nFrom = fromX.size(), nTo = toX.size();
   const bool hasMax = !ISNAN(maxDistance), mix = !ISNAN(mixShort);
   const double R = std::sqrt(cellArea / M_PI);
   const double cdfR = perCellShare ? R::pweibull(R, shape, scale, 1, 0) : 0;
   const double cdfRShort = (perCellShare && mix) ? R::pweibull(R, shapeShort, scaleShort, 1, 0) : 0;
   const double dZero = zeroDistance(shape, scale), dZeroShort = mix ? zeroDistance(shapeShort, scaleShort) : 0;
+  if (normalize && !hasMax) Rcpp::stop("normalize = TRUE needs a finite maxDistance");
+  const double res = std::sqrt(cellArea);
+  // the mixture's short part has no wind: one sum for every source
+  const double sumShort = (normalize && mix) ?
+    latticeSum(0, 0, false, maxDistance, res, shapeShort, scaleShort, perCellShare, cellArea, R, cdfRShort, dZeroShort) : 1;
+  const double sumLongNoWind = (normalize && !advect) ?
+    latticeSum(0, 0, false, maxDistance, res, shape, scale, perCellShare, cellArea, R, cdfR, dZero) : 1;
   NumericVector cum(nTo); // zeros
   double *cv = REAL(cum);
   const double *tx = REAL(toX), *ty = REAL(toY), *txc = REAL(toXc), *tyc = REAL(toYc);
@@ -79,6 +116,10 @@ NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericV
     const double fx = fromX[i], fy = fromY[i], fxc = fromXc[i], fyc = fromYc[i];
     const double ax = advX[i], ay = advY[i], w = fromWeight[i];
     const int fc = fromCell[i];
+    // normalize: divide each part by its sum over the source's reach (0 when nothing lands: all lost)
+    const double sumLong = !normalize ? 1 : (advect ?
+      latticeSum(ax, ay, true, maxDistance, res, shape, scale, perCellShare, cellArea, R, cdfR, dZero) : sumLongNoWind);
+    const double wLong = sumLong > 0 ? 1 / sumLong : 0, wShort = sumShort > 0 ? 1 / sumShort : 0;
     for (R_xlen_t j = 0; j < nTo; ++j) {
       // the pair and its distance as SpaDES.tools' pointDistanceOneCpp() finds them
       const double dxTo = tx[j] - fx;
@@ -100,10 +141,11 @@ NumericVector kernelSpreadCpp(NumericVector fromX, NumericVector fromY, NumericV
       }
       double prob;
       if (mix) {
-        prob = mixShort * weibullShare(d0, shapeShort, scaleShort, perCellShare, cellArea, R, cdfRShort, dZeroShort) +
-          (1 - mixShort) * weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero);
+        // wShort, wLong are 1 without normalize: x * 1 is exact, so the values are unchanged
+        prob = mixShort * weibullShare(d0, shapeShort, scaleShort, perCellShare, cellArea, R, cdfRShort, dZeroShort) * wShort +
+          (1 - mixShort) * weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero) * wLong;
       } else {
-        prob = weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero);
+        prob = weibullShare(d, shape, scale, perCellShare, cellArea, R, cdfR, dZero) * wLong;
       }
       if (stayHome > 0) prob = (1 - stayHome) * prob + stayHome * (toCell[j] == fc);
       cv[j] = cv[j] + prob * w;
