@@ -72,7 +72,8 @@ cppVsRef <- function(g, maxDistance, adv, long, short = NULL, mixShort = NULL, p
     advect = adv > 0, maxDistance = maxDistance, shape = long[1], scale = long[2],
     mixShort = if (is.null(mixShort)) NA_real_ else mixShort,
     shapeShort = if (is.null(short)) NA_real_ else short[1], scaleShort = if (is.null(short)) NA_real_ else short[2],
-    perCellShare = perCellShare, cellArea = prod(terra::res(g$r)), stayHome = stayHome)
+    perCellShare = perCellShare, cellArea = prod(terra::res(g$r)), stayHome = stayHome,
+    normalize = FALSE) # the R reference is the uncorrected kernel
   ## column 3: with no maxDistance, distanceFromEachPoint() names it "dists", not "val"
   list(ref = unname(as.numeric(ref[, 3])), cpp = val)
 }
@@ -144,4 +145,8 @@ test_that("normalize = TRUE: a source's shares sum to 1 over its reach", {
 ## (the tests above, without normalize, still give exactly the R kernel's values)
 test_that("normalize = TRUE needs a finite maxDistance", {
   expect_error(oneSourceSum(TRUE, long = c(1.2, 900), maxDistance = NA_real_), "finite maxDistance")
+})
+
+test_that("normalize is TRUE by default", {
+  expect_identical(formals(kernelSpreadCpp)$normalize, TRUE)
 })
