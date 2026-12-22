@@ -12,13 +12,16 @@ utils::globalVariables(c("Year"))
 #' @param growthData MPB red top growth data with which to fit.
 #' @param year For `dataset = "Boone2011"`, the `Year` in `growthData` used as
 #'   the baseline for unweakened hosts. Default `2004`.
+#' @param crowding For `dataset = "Boone2011"`, the coefficient of the crowding term,
+#'   `crowding * N^a`, that lowers recruitment at high density. Default `0.03`, Boone's curve.
+#'   `0` removes crowding.
 #'
 #' @return Log recruitment, `log(x[t] / x[t-1])`, in the same base as `x`.
 #'
 #' @export
 #' @importFrom amc hill logit
 #' @importFrom stats lm predict poly
-growthFunction <- function(x, s, dataset, growthData, year = 2004) {
+growthFunction <- function(x, s, dataset, growthData, year = 2004, crowding = 0.03) {
   switch(dataset,
          "Berryman1979_fit" = {
            # function(x, s, dataset) {
@@ -58,7 +61,7 @@ growthFunction <- function(x, s, dataset, growthData, year = 2004) {
 
            # resulting function
            log(amc::hill(m$coefficients[[1]], m$coefficients[[2]], exp(a * x))) +
-             (yint - m_e(r, d, s) - 0.03 * exp(a * x))
+             (yint - m_e(r, d, s) - crowding * exp(a * x))
            #}
          }
   )

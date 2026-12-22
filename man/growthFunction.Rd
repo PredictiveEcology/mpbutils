@@ -4,7 +4,7 @@
 \alias{growthFunction}
 \title{MPB red top growth function}
 \usage{
-growthFunction(x, s, dataset, growthData, year = 2004)
+growthFunction(x, s, dataset, growthData, year = 2004, crowding = 0.03)
 }
 \arguments{
 \item{x}{log beetle density (trees/ha/yr): natural log for \code{"Boone2011"}
@@ -19,6 +19,10 @@ one of \code{"Berryman1979_fit"}, \code{"Berryman1979_forced"}, \code{"Boone2011
 
 \item{year}{For \code{dataset = "Boone2011"}, the \code{Year} in \code{growthData} used as
 the baseline for unweakened hosts. Default \code{2004}.}
+
+\item{crowding}{For \code{dataset = "Boone2011"}, the coefficient of the crowding term,
+\code{crowding * N^a}, that lowers recruitment at high density. Default \code{0.03}, Boone's curve.
+\code{0} removes crowding.}
 }
 \value{
 Log recruitment, \code{log(x[t] / x[t-1])}, in the same base as \code{x}.
