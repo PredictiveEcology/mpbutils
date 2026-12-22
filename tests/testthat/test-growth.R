@@ -52,3 +52,12 @@ test_that("Boone2011 growth is on natural-log axes, as in Cooke (2013) Box 1", {
   expect_gt(R[2], 1)
   expect_lt(R[3], 1)
 })
+
+test_that("growthFunction's crowding defaults to Boone's 0.03 and only acts through the crowding term", {
+  x <- log(c(1, 20, 300))
+  g <- growthFunction(x, 0, "Boone2011", growthData)
+  expect_equal(growthFunction(x, 0, "Boone2011", growthData, crowding = 0.03), g)
+  g0 <- growthFunction(x, 0, "Boone2011", growthData, crowding = 0)
+  expect_equal(g0 - g, 0.03 * exp(0.85 * x))
+  expect_true(all(diff(g0) > 0)) # no crowding: recruitment never falls with density
+})

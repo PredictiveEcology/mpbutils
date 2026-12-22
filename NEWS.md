@@ -1,5 +1,11 @@
 Known issues: <https://github.com/PredictiveEcology/SpaDES.core/issues>
 
+version 0.1.3.9008
+==================
+
+## new features
+* `growthFunction(crowding = 0.03)`: the coefficient of Boone's crowding term, so a caller can fit it. The default gives the same values as before; `0` removes crowding.
+
 version 0.1.3.9007
 ==================
 
